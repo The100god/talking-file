@@ -1,5 +1,5 @@
 import { atom } from "jotai";
-import { ParsedPage } from "@/types";
+import { ActiveTab, LibraryDocument, ParsedPage } from "@/types";
 
 export const loadingAtom = atom<boolean>(false);
 
@@ -11,6 +11,18 @@ export const startPageAtom = atom<number>(1);
 
 // Uploaded file name
 export const fileNameAtom = atom<string>("");
+
+// Active Tab view ("home" | "library" | "reader" | "overview")
+export const activeTabAtom = atom<ActiveTab>("home");
+
+// Library Documents
+export const libraryDocumentsAtom = atom<LibraryDocument[]>([]);
+
+// Currently Selected / Active Document
+export const activeDocumentAtom = atom<LibraryDocument | null>(null);
+
+// Search Query for Library
+export const searchQueryAtom = atom<string>("");
 
 // Derived atom: sliced pages (based on startPage)
 export const visiblePagesAtom = atom((get) => {
@@ -27,16 +39,6 @@ export type HighlightedWord = {
 
 export const highlightedWordAtom = atom<HighlightedWord | null>(null);
 
-
-// export type HighlightRange = {
-//   page: number;
-//   start: number;
-//   end: number;
-// };
-
-// export const highlightedRangeAtom = atom<HighlightRange | null>(null);
-
-
 export type ResumeState = {
   page: number;
   wordIndex: number;
@@ -46,4 +48,4 @@ export const resumeStateAtom = atom<ResumeState | null>(null);
 
 export const currentPageAtom = atom<number>(1);
 
-export const resumeWordIndexAtom = atom<number>(0);
+export const resumeWordIndexAtom = atom<number>(0);

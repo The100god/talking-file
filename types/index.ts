@@ -36,3 +36,27 @@ export interface AudioBarProps {
   speechRate: number;
   onSpeedChange: (rate: number) => void;
 }
+
+export type ActiveTab = "home" | "library" | "reader" | "overview";
+
+export interface DocumentStats {
+  pageCount: number;
+  wordCount: number;
+  estimatedDurationMinutes: number;
+  detectedLanguage: string;
+}
+
+export interface LibraryDocument {
+  id: string;
+  name: string;
+  type: string; // 'pdf' | 'docx' | 'image' | string
+  size: number;
+  createdAt: number;
+  updatedAt: number;
+  pages: ParsedPage[];
+  stats: DocumentStats;
+  lastReadPage: number;
+  lastWordIndex: number;
+  progressPercentage: number;
+}
+
