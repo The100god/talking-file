@@ -1,22 +1,41 @@
-// import React from 'react';
-import styled from 'styled-components';
+"use client";
 
-export const FileUploadButton = ({ onFileChange }:{onFileChange:(e: React.ChangeEvent<HTMLInputElement>)=>void}) => {
+import styled from "styled-components";
+
+interface FileUploadButtonProps {
+  onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  accept?: string;
+}
+
+export const FileUploadButton = ({
+  onFileChange,
+  accept = ".pdf,.docx,.png,.jpg,.jpeg,.txt,.md",
+}: FileUploadButtonProps) => {
   return (
     <StyledWrapper>
       <div className="container w-fit mx-auto">
-        <div className="folder">
+        <div className="folder" aria-hidden="true">
           <div className="top" />
           <div className="bottom" />
         </div>
         <label className="custom-file-upload">
-          <input className="title" type="file" onChange={onFileChange} accept=".pdf, .docx, .png, .jpg, .jpeg"  />
+          <input
+            className="title"
+            type="file"
+            onChange={(e) => {
+              onFileChange(e);
+              // Reset input so choosing the same file again fires onChange
+              e.target.value = "";
+            }}
+            accept={accept}
+            aria-label="Choose a document file to read aloud"
+          />
           Choose a file
         </label>
       </div>
     </StyledWrapper>
   );
-}
+};
 
 const StyledWrapper = styled.div`
   .container {
@@ -61,40 +80,55 @@ const StyledWrapper = styled.div`
   }
 
   .custom-file-upload {
-    font-size: 1.1em;
+    font-size: 1.05em;
+    font-weight: 600;
     color: #ffffff;
     text-align: center;
     margin-top: 20px;
-    padding: 15px 25px;
-    background: rgba(255, 255, 255, 0.2);
-    border: none;
+    padding: 13px 24px;
+    background: rgba(255, 255, 255, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.35);
     border-radius: 10px;
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
     cursor: pointer;
-    transition: background 0.3s ease;
+    transition: background 0.2s ease, transform 0.2s ease;
     display: inline-block;
     width: 220px;
   }
 
   .custom-file-upload:hover {
-    background: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.38);
+  }
+
+  .custom-file-upload:focus-within {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
   }
 
   .custom-file-upload input[type="file"] {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
   }
 
   @keyframes float {
     0% {
       transform: translateY(0px);
     }
-
     50% {
-      transform: translateY(-20px);
+      transform: translateY(-16px);
     }
-
     100% {
       transform: translateY(0px);
     }
-  }`;
+  }
 
+  @media (prefers-reduced-motion: reduce) {
+    .folder {
+      animation: none;
+    }
+  }
+`;

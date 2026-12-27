@@ -10,12 +10,16 @@ interface SpeedSliderProps {
   step?: number;
 }
 
+function formatRate(rate: number): string {
+  return Number.isInteger(rate) ? rate.toFixed(1) : String(Number(rate.toFixed(2)));
+}
+
 export default function SpeedSlider({
   value,
   onChange,
   min = 0.5,
   max = 2,
-  step = 0.1,
+  step = 0.05,
 }: SpeedSliderProps) {
   const percentage = ((value - min) / (max - min)) * 100;
 
@@ -27,7 +31,7 @@ export default function SpeedSlider({
           className={`absolute -top-8 -translate-x-1/2 bg-emerald-500 text-white text-xs font-semibold px-2 py-1 rounded-full`}
           style={{ left: `${percentage}%` }}
         >
-          {value.toFixed(1)}x
+          {formatRate(value)}x
         </div>
 
         {/* Slider */}
