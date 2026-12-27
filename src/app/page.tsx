@@ -1,13 +1,13 @@
 "use client";
 
-import FileUpload from "@/components/FileUpload";
+import FileUpload from "@/components/upload/FileUpload";
 import dynamic from "next/dynamic";
-const ParsedText = dynamic(() => import("@/components/ParsedText"), { ssr: false });
-const ReaderHeader = dynamic(() => import("@/components/ReaderHeader"), { ssr: false, loading: () => <>Loading...</> });
-const WordTracker = dynamic(() => import("@/components/WordTracker"), { ssr: false, loading: () => <>Loading...</> });
-const Loader = dynamic(() => import("@/components/UiComponent/Loader"), { ssr: false, loading: () => <>Loading...</> });
-const LoaderModal = dynamic(() => import("@/components/LoaderModal"), { ssr: false, loading: () => <>Loading...</> });
-import { parseDocx } from "@/utils/parseDocx";
+const ParsedText = dynamic(() => import("@/components/reader/ParsedText"), { ssr: false });
+const ReaderHeader = dynamic(() => import("@/components/reader/ReaderHeader"), { ssr: false, loading: () => <>Loading...</> });
+const WordTracker = dynamic(() => import("@/components/reader/WordTracker"), { ssr: false, loading: () => <>Loading...</> });
+const Loader = dynamic(() => import("@/components/ui/Loader"), { ssr: false, loading: () => <>Loading...</> });
+const LoaderModal = dynamic(() => import("@/components/ui/LoaderModal"), { ssr: false, loading: () => <>Loading...</> });
+import { parseDocx } from "@/lib/parsers/parseDocx";
 import { useAtom } from "jotai";
 import {
   pagesAtom,
@@ -35,10 +35,10 @@ export default function Home() {
     try {
       let parsed = [];
       if (file.type === "application/pdf") {
-        const { parsePdf } = await import("@/utils/parsePdf");
+        const { parsePdf } = await import("@/lib/parsers/parsePdf");
         parsed = await parsePdf(file);
       } else if (file.type.includes("image")) {
-        const { ocrImage } = await import("@/utils/ocrImage");
+        const { ocrImage } = await import("@/lib/parsers/ocrImage");
         parsed = await ocrImage(file);
       } else {
         parsed = await parseDocx(file);

@@ -1,6 +1,6 @@
 "use client";
 
-import Loader from "./UiComponent/Loader";
+import Loader from "./Loader";
 
 
 export default function LoaderModal() {

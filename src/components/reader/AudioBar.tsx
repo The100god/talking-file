@@ -1,7 +1,7 @@
 "use client";
 
 import { AudioBarProps } from "@/types";
-import SpeedSlider from "./UiComponent/SpeedSlider";
+import SpeedSlider from "@/components/ui/SpeedSlider";
 import { useState } from "react";
 
 export default function AudioBar({

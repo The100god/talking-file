@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import BackgroundPattern from "@/components/UiComponent/BackgroundPattern";
-import { OfflineBanner } from "@/components/UiComponent/OfflineBanner";
+import BackgroundPattern from "@/components/layout/BackgroundPattern";
+import { OfflineBanner } from "@/components/layout/OfflineBanner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

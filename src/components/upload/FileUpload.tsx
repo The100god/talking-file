@@ -1,7 +1,7 @@
 "use client";
 
 import { FileUploadProps } from "@/types";
-import { FileUploadButton } from "./UiComponent/FileUploadButtonComponent";
+import { FileUploadButton } from "@/components/ui/FileUploadButton";
 
 export default function FileUpload({ onFileSelect }: FileUploadProps) {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {

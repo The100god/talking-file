@@ -9,7 +9,7 @@ import {
   speakPages,
   // speakText,
   stopSpeech,
-} from "@/utils/speakText";
+} from "@/lib/speech/speakText";
 import { useEffect, useRef, useState } from "react";
 import AudioBar from "./AudioBar";
 import { useAtom } from "jotai";

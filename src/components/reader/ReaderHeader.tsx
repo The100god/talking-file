@@ -1,7 +1,7 @@
 "use client";
 
 import { ReaderHeaderProps } from "@/types";
-import { setSpeechLanguage } from "@/utils/speakText";
+import { setSpeechLanguage } from "@/lib/speech/speakText";
 import { useAtom } from "jotai";
 import { pagesAtom, startPageAtom } from "@/store/readerAtoms";
 import { useState } from "react";
