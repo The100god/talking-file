@@ -42,10 +42,13 @@ export default function RootLayout({
         <div className="fixed inset-0 -z-10">
           <BackgroundPattern />
         </div>
-        <div className="relative z-10">
+        <div className="relative z-10 min-h-screen flex flex-col">
           <OfflineBanner />
           <Toast />
-          {children}
+          <div className="flex-1">{children}</div>
+          <footer className="py-4 px-4 text-center text-xs text-white/65 tracking-wide">
+            © 2026 Saurabh Goyal. All rights reserved.
+          </footer>
         </div>
       </body>
     </html>

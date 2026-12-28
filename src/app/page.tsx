@@ -58,6 +58,9 @@ const WordTracker = dynamic(() => import("@/components/reader/WordTracker"), {
 const LoaderModal = dynamic(() => import("@/components/ui/LoaderModal"), {
   ssr: false,
 });
+const FloatingSearch = dynamic(() => import("@/components/reader/FloatingSearch"), {
+  ssr: false,
+});
 const ImageOcrModal = dynamic(() => import("@/components/upload/ImageOcrModal"), {
   ssr: false,
 });
@@ -431,6 +434,7 @@ export default function Home() {
               totalPages={pages.length}
               onClearDocument={handleClearDocument}
             />
+            <FloatingSearch />
 
             {resumeBanner && (
               <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-amber-100 border border-amber-300 text-amber-950 text-sm shadow">

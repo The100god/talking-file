@@ -281,7 +281,7 @@ export default function ParsedText({
                 className={`flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-wider mb-3 pb-1 border-b ${pageLabelClass}`}
               >
                 <span>Page {p.page}</span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   {onUpdatePageText && editingPage !== p.page && (
                     <button
                       type="button"
@@ -290,17 +290,23 @@ export default function ParsedText({
                         setEditingPage(p.page);
                         setDraftText(p.text);
                       }}
-                      className="px-2.5 py-1 rounded-lg border border-current/20 hover:bg-current/10 text-xs font-medium normal-case cursor-pointer transition"
+                      title="Edit text"
+                      aria-label={`Edit text for page ${p.page}`}
+                      className="px-2.5 py-1 rounded-lg border border-current/20 hover:bg-current/10 text-xs font-medium normal-case cursor-pointer transition inline-flex items-center gap-1"
                     >
-                      ✎ Edit text
+                      <span aria-hidden="true">✎</span>
+                      <span className="hidden sm:inline">Edit text</span>
                     </button>
                   )}
                   <button
                     type="button"
                     onClick={() => jumpToPageAndSpeak(pages, p.page)}
-                    className="px-2.5 py-1 rounded-lg border border-current/20 hover:bg-current/10 text-xs font-medium normal-case cursor-pointer transition"
+                    title="Read from here"
+                    aria-label={`Read from page ${p.page}`}
+                    className="px-2.5 py-1 rounded-lg border border-current/20 hover:bg-current/10 text-xs font-medium normal-case cursor-pointer transition inline-flex items-center gap-1"
                   >
-                    ▶ Read from here
+                    <span aria-hidden="true">▶</span>
+                    <span className="hidden sm:inline">Read from here</span>
                   </button>
                 </div>
               </div>

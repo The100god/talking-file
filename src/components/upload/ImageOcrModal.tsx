@@ -52,7 +52,10 @@ export default function ImageOcrModal({
   const [rawImageUrl, setRawImageUrl] = useState<string | null>(null);
   const [deviceText, setDeviceText] = useState("");
   const [autoPastedNotice, setAutoPastedNotice] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsSettledOpen, setSettingsSettledOpen] = useState(false);
   const initialClipboardRef = useRef<string | null>(null);
+
   const [rotation, setRotation] = useState(DEFAULT_OCR_SETTINGS.rotation);
   const [contrast, setContrast] = useState(DEFAULT_OCR_SETTINGS.contrast);
   const [language, setLanguage] = useState<OcrLanguage>(
@@ -181,7 +184,7 @@ export default function ImageOcrModal({
 
     const rendered = renderPreprocessedCanvas(imgEl, {
       rotation,
-      crop: null, // show full rotated image so user can draw/adjust crop
+      crop: null,
       contrast: showOriginal ? 0 : contrast,
       maxWidth: 960,
       minWidth: 0,
@@ -257,28 +260,31 @@ export default function ImageOcrModal({
     { value: "sparse", label: "Sparse Text", description: "Scattered labels/forms" },
   ];
 
+  const langLabel = languageOptions.find((o) => o.value === language)?.label ?? language;
+  const modeLabel = modeOptions.find((o) => o.value === mode)?.label ?? mode;
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-2 sm:p-5"
       role="dialog"
       aria-modal="true"
       aria-label="Prepare image for OCR"
     >
-      <div className="bg-white text-slate-900 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
-        {/* Header */}
-        <div className="px-5 pt-3.5 pb-3 border-b border-gray-200 space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h2 className="text-base sm:text-lg font-bold text-slate-900">
+      <div className="bg-white text-slate-900 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92dvh] flex flex-col overflow-hidden">
+        {/* Pinned Header */}
+        <div className="shrink-0 px-4 sm:px-5 pt-3 pb-2.5 border-b border-gray-200 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-lg font-bold text-slate-900 truncate">
                 Prepare Image for Reading
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-[11px] sm:text-xs text-slate-500">
                 {activeTab === "ocr" ? (
                   <>
-                    Drag on the image to crop out dark edges or shadows.{" "}
+                    Scroll to view full image. Drag to crop.{" "}
                     {nativeAvailable && (
                       <span className="text-emerald-600 font-medium">
-                        Device TextDetector available.
+                        TextDetector ready.
                       </span>
                     )}
                   </>
@@ -298,11 +304,11 @@ export default function ImageOcrModal({
           </div>
 
           {onUseText && (
-            <div className="inline-flex p-1 rounded-xl bg-gray-100 border border-gray-200 text-xs sm:text-sm">
+            <div className="inline-flex w-full sm:w-auto p-1 rounded-xl bg-gray-100 border border-gray-200 text-xs sm:text-sm">
               <button
                 type="button"
                 onClick={() => setActiveTab("ocr")}
-                className={`px-3 py-1.5 rounded-lg font-medium cursor-pointer transition ${
+                className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg font-medium cursor-pointer transition ${
                   activeTab === "ocr"
                     ? "bg-white text-slate-900 shadow-sm"
                     : "text-slate-600 hover:text-slate-900"
@@ -313,7 +319,7 @@ export default function ImageOcrModal({
               <button
                 type="button"
                 onClick={() => setActiveTab("device-copy")}
-                className={`px-3 py-1.5 rounded-lg font-medium cursor-pointer transition ${
+                className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg font-medium cursor-pointer transition ${
                   activeTab === "device-copy"
                     ? "bg-white text-slate-900 shadow-sm"
                     : "text-slate-600 hover:text-slate-900"
@@ -327,15 +333,16 @@ export default function ImageOcrModal({
 
         {activeTab === "device-copy" ? (
           <>
-            <div className="flex-1 overflow-auto p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 min-h-[280px]">
-              {/* Real selectable <img> so Live Text / Lens / context menu work natively */}
-              <div className="rounded-xl overflow-hidden border border-gray-300 bg-slate-900 flex items-center justify-center p-2">
+            {/* Scrollable body for Device Copy */}
+            <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50">
+              {/* Scrollable real selectable <img> */}
+              <div className="rounded-xl border border-gray-300 bg-slate-900 max-h-[45dvh] md:max-h-[56dvh] overflow-auto p-2 flex items-start justify-center">
                 {rawImageUrl && (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
                     src={rawImageUrl}
                     alt={file.name}
-                    className="max-h-[46vh] w-auto object-contain rounded select-text"
+                    className="w-full h-auto object-contain rounded select-text"
                   />
                 )}
               </div>
@@ -346,20 +353,20 @@ export default function ImageOcrModal({
                     htmlFor="device-copy-text"
                     className="text-xs font-semibold text-slate-700"
                   >
-                    Copied Text (auto-fills when you return)
+                    Copied Text
                   </label>
                   <button
                     type="button"
                     onClick={handleManualPasteClick}
                     className="px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-xs font-medium cursor-pointer transition"
                   >
-                    📋 Paste Copied Text
+                    📋 Paste
                   </button>
                 </div>
 
                 {autoPastedNotice && (
                   <p className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
-                    ✓ Text pasted from your clipboard. Review and click &quot;Open in Reader&quot;.
+                    ✓ Text pasted from clipboard.
                   </p>
                 )}
 
@@ -370,14 +377,15 @@ export default function ImageOcrModal({
                     setDeviceText(e.target.value);
                     setAutoPastedNotice(false);
                   }}
-                  placeholder="Copy text from the image using Live Text / Google Lens / Snipping Tool — it will appear here automatically (or paste with Ctrl+V)."
-                  rows={8}
-                  className="flex-1 w-full p-3 rounded-xl border border-gray-300 bg-white text-slate-900 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-sky-400 resize-none min-h-[180px]"
+                  placeholder="Copy text from the image using Live Text / Google Lens / Snipping Tool — it appears here automatically (or paste with Ctrl+V)."
+                  rows={7}
+                  className="flex-1 w-full p-3 rounded-xl border border-gray-300 bg-white text-slate-900 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-sky-400 resize-y min-h-[140px]"
                 />
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 px-5 py-3.5 bg-white border-t border-gray-200">
+            {/* Pinned Footer */}
+            <div className="shrink-0 flex justify-end gap-2 px-4 sm:px-5 py-3 bg-white border-t border-gray-200">
               <button
                 type="button"
                 onClick={onCancel}
@@ -396,202 +404,293 @@ export default function ImageOcrModal({
             </div>
           </>
         ) : (
-        <>
-
-        {/* Preview area */}
-        <div className="flex-1 overflow-auto bg-slate-900 p-4 flex items-center justify-center min-h-[240px]">
-          {!imgEl ? (
-            <p className="text-sm text-slate-300">Loading preview…</p>
-          ) : (
-            <div
-              ref={overlayRef}
-              onPointerDown={handlePointerDown}
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerUp}
-              className="relative inline-block max-w-full select-none cursor-crosshair touch-none"
-            >
-              <canvas
-                ref={previewCanvasRef}
-                className="max-w-full max-h-[46vh] h-auto block rounded shadow-lg"
-              />
-              {activeCropRect && (
-                <>
-                  {/* Dim outside crop */}
+          <>
+            {/* Scrollable body for OCR */}
+            <div className="flex-1 min-h-0 overflow-y-auto bg-gray-50">
+              {/* Scrollable full-image preview container */}
+              <div className="bg-slate-900 max-h-[42dvh] sm:max-h-[48dvh] overflow-auto p-3 flex items-start justify-center">
+                {!imgEl ? (
+                  <p className="text-sm text-slate-300 py-10">Loading preview…</p>
+                ) : (
                   <div
-                    className="absolute border-2 border-sky-400 bg-sky-400/10 pointer-events-none shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]"
-                    style={{
-                      left: `${activeCropRect.x * 100}%`,
-                      top: `${activeCropRect.y * 100}%`,
-                      width: `${activeCropRect.width * 100}%`,
-                      height: `${activeCropRect.height * 100}%`,
-                    }}
-                  />
-                </>
-              )}
-            </div>
-          )}
-        </div>
+                    ref={overlayRef}
+                    onPointerDown={handlePointerDown}
+                    onPointerMove={handlePointerMove}
+                    onPointerUp={handlePointerUp}
+                    className="relative inline-block max-w-full select-none cursor-crosshair touch-pan-y"
+                  >
+                    <canvas
+                      ref={previewCanvasRef}
+                      className="max-w-full h-auto block rounded shadow-lg"
+                    />
+                    {activeCropRect && (
+                      <div
+                        className="absolute border-2 border-sky-400 bg-sky-400/10 pointer-events-none shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]"
+                        style={{
+                          left: `${activeCropRect.x * 100}%`,
+                          top: `${activeCropRect.y * 100}%`,
+                          width: `${activeCropRect.width * 100}%`,
+                          height: `${activeCropRect.height * 100}%`,
+                        }}
+                      />
+                    )}
+                  </div>
+                )}
+              </div>
 
-        {/* Controls */}
-        <div className="p-4 sm:p-5 space-y-4 bg-gray-50 border-t border-gray-200">
-          {/* Rotate / Crop / View toggle */}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-            <div className="flex flex-wrap items-center gap-2">
+              {/* Compact icon-only toolbar on mobile */}
+              <div className="px-3 sm:px-5 py-2.5 bg-white border-b border-gray-200 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRotation((r) => (r + 270) % 360);
+                      setCrop(null);
+                    }}
+                    title="Rotate Left"
+                    aria-label="Rotate left"
+                    className="px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 cursor-pointer text-sm font-medium inline-flex items-center gap-1"
+                  >
+                    <span aria-hidden="true">↺</span>
+                    <span className="hidden sm:inline text-xs">Left</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRotation((r) => (r + 90) % 360);
+                      setCrop(null);
+                    }}
+                    title="Rotate Right"
+                    aria-label="Rotate right"
+                    className="px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 cursor-pointer text-sm font-medium inline-flex items-center gap-1"
+                  >
+                    <span aria-hidden="true">↻</span>
+                    <span className="hidden sm:inline text-xs">Right</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCrop({ x: 0.06, y: 0.04, width: 0.88, height: 0.92 })
+                    }
+                    title="Trim Edges"
+                    aria-label="Trim edges"
+                    className="px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 cursor-pointer text-sm font-medium inline-flex items-center gap-1"
+                  >
+                    <span aria-hidden="true">✂</span>
+                    <span className="hidden sm:inline text-xs">Trim</span>
+                  </button>
+                  {crop && (
+                    <button
+                      type="button"
+                      onClick={() => setCrop(null)}
+                      title="Reset Crop"
+                      aria-label="Reset crop"
+                      className="px-2.5 py-1.5 rounded-lg border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 cursor-pointer text-sm font-medium inline-flex items-center gap-1"
+                    >
+                      <span aria-hidden="true">⟲</span>
+                      <span className="hidden sm:inline text-xs">Reset</span>
+                    </button>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowOriginal((v) => !v)}
+                  title={showOriginal ? "Show Enhanced" : "Compare Original"}
+                  aria-label={showOriginal ? "Show enhanced image" : "Compare original image"}
+                  className={`px-2.5 py-1.5 rounded-lg border cursor-pointer text-sm font-medium inline-flex items-center gap-1 ${
+                    showOriginal
+                      ? "bg-slate-900 text-white border-slate-900"
+                      : "bg-white text-slate-700 border-gray-300 hover:bg-gray-100"
+                  }`}
+                >
+                  <span aria-hidden="true">👁</span>
+                  <span className="hidden sm:inline text-xs">
+                    {showOriginal ? "Original" : "Compare"}
+                  </span>
+                </button>
+              </div>
+
+              {/* Unified OCR Settings Accordion (collapsible on mobile, always expanded on desktop) */}
+              <div className="px-3 sm:px-5 py-3">
+                <div className="rounded-xl bg-white border border-gray-200 shadow-sm md:bg-transparent md:border-0 md:shadow-none">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (settingsOpen) {
+                        // Lock overflow-hidden first, then start closing on next frame for zero snap
+                        setSettingsSettledOpen(false);
+                        window.requestAnimationFrame(() => {
+                          setSettingsOpen(false);
+                        });
+                      } else {
+                        setSettingsSettledOpen(false);
+                        setSettingsOpen(true);
+                      }
+                    }}
+                    aria-expanded={settingsOpen}
+                    className={`md:hidden w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-left cursor-pointer transition-colors rounded-xl ${
+                      settingsOpen
+                        ? "rounded-b-none bg-slate-50 border-b border-gray-200"
+                        : "hover:bg-slate-50"
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-slate-800">
+                        ⚙ OCR Settings
+                      </p>
+                      <p className="text-[11px] text-slate-500 truncate">
+                        {langLabel} · {modeLabel} · Contrast {contrast}%
+                      </p>
+                    </div>
+                    <svg
+                      className={`w-4 h-4 shrink-0 text-slate-500 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        settingsOpen ? "rotate-180 text-sky-600" : ""
+                      }`}
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </button>
+
+                  {/* Smooth animated grid-row collapse on mobile; always open on desktop */}
+                  <div
+                    onTransitionEnd={(e) => {
+                      if (e.target === e.currentTarget && e.propertyName === "grid-template-rows" && settingsOpen) {
+                        setSettingsSettledOpen(true);
+                      }
+                    }}
+                    className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:grid-rows-[1fr] md:opacity-100 ${
+                      settingsOpen
+                        ? "grid-rows-[1fr] opacity-100"
+                        : "grid-rows-[0fr] opacity-0 pointer-events-none md:pointer-events-auto"
+                    }`}
+                  >
+                    <div
+                      className={
+                        settingsOpen && settingsSettledOpen
+                          ? "overflow-visible md:overflow-visible"
+                          : "overflow-hidden md:overflow-visible"
+                      }
+                    >
+                      <div
+                        className={`px-3.5 py-3.5 md:px-0 md:py-0 space-y-4 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:translate-y-0 ${
+                          settingsOpen ? "translate-y-0" : "-translate-y-1.5"
+                        }`}
+                      >
+                        {/* Contrast slider */}
+                        <div className="space-y-1.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                            <label htmlFor="ocr-contrast" className="font-medium text-slate-700">
+                              Contrast: <span className="tabular-nums">{contrast}%</span>
+                            </label>
+                            <div className="flex items-center gap-1.5 text-xs">
+                              {[
+                                { label: "Original", val: 0 },
+                                { label: "Auto", val: 55 },
+                                { label: "B&W", val: 90 },
+                              ].map((preset) => (
+                                <button
+                                  key={preset.label}
+                                  type="button"
+                                  onClick={() => {
+                                    setShowOriginal(false);
+                                    setContrast(preset.val);
+                                  }}
+                                  className={`px-2 py-0.5 rounded border cursor-pointer ${
+                                    !showOriginal && contrast === preset.val
+                                      ? "bg-sky-600 text-white border-sky-600"
+                                      : "bg-white text-slate-600 border-gray-300 hover:bg-gray-100"
+                                  }`}
+                                >
+                                  {preset.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                          <input
+                            id="ocr-contrast"
+                            type="range"
+                            min={0}
+                            max={100}
+                            step={5}
+                            value={contrast}
+                            onChange={(e) => {
+                              setShowOriginal(false);
+                              setContrast(Number(e.target.value));
+                            }}
+                            className="w-full accent-sky-600 cursor-pointer"
+                          />
+                        </div>
+
+                        {/* OCR Language & Mode */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-1">
+                          <div className="space-y-1">
+                            <span className="text-xs font-medium text-slate-600">
+                              OCR Language
+                            </span>
+                            <CustomSelect
+                              value={language}
+                              options={languageOptions}
+                              onChange={(v) => setLanguage(v as OcrLanguage)}
+                              ariaLabel="OCR Language"
+                              placement="top"
+                              className="w-full"
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <span className="text-xs font-medium text-slate-600">
+                              Layout Mode
+                            </span>
+                            <CustomSelect
+                              value={mode}
+                              options={modeOptions}
+                              onChange={(v) => setMode(v as OcrMode)}
+                              ariaLabel="OCR Layout Mode"
+                              placement="top"
+                              className="w-full"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Pinned Footer */}
+            <div className="shrink-0 flex justify-end gap-2 px-4 sm:px-5 py-3 bg-white border-t border-gray-200">
               <button
                 type="button"
-                onClick={() => {
-                  setRotation((r) => (r + 270) % 360);
-                  setCrop(null);
-                }}
-                className="px-3 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 cursor-pointer font-medium"
+                onClick={onCancel}
+                className="px-4 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-100 text-slate-700 text-sm font-medium cursor-pointer"
               >
-                ↺ Rotate Left
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setRotation((r) => (r + 90) % 360);
-                  setCrop(null);
-                }}
-                className="px-3 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 cursor-pointer font-medium"
-              >
-                ↻ Rotate Right
+                Cancel
               </button>
               <button
                 type="button"
                 onClick={() =>
-                  setCrop({ x: 0.06, y: 0.04, width: 0.88, height: 0.92 })
+                  onConfirm({
+                    language,
+                    mode,
+                    contrast,
+                    rotation,
+                    crop,
+                  })
                 }
-                className="px-3 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 cursor-pointer font-medium"
+                className="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold shadow cursor-pointer"
               >
-                ✂ Trim Edges
+                Read Image Text
               </button>
-              {crop && (
-                <button
-                  type="button"
-                  onClick={() => setCrop(null)}
-                  className="px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 cursor-pointer font-medium"
-                >
-                  Reset Crop
-                </button>
-              )}
             </div>
-
-            <button
-              type="button"
-              onClick={() => setShowOriginal((v) => !v)}
-              className={`px-3 py-1.5 rounded-lg border cursor-pointer font-medium ${
-                showOriginal
-                  ? "bg-slate-900 text-white border-slate-900"
-                  : "bg-white text-slate-700 border-gray-300 hover:bg-gray-100"
-              }`}
-            >
-              {showOriginal ? "Showing Original" : "Compare Original"}
-            </button>
-          </div>
-
-          {/* Contrast slider */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs sm:text-sm">
-              <label htmlFor="ocr-contrast" className="font-medium text-slate-700">
-                Contrast & Shadow Removal: <span className="tabular-nums">{contrast}%</span>
-              </label>
-              <div className="flex items-center gap-1.5 text-xs">
-                {[
-                  { label: "Original", val: 0 },
-                  { label: "Auto", val: 55 },
-                  { label: "Sharp B&W", val: 90 },
-                ].map((preset) => (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    onClick={() => {
-                      setShowOriginal(false);
-                      setContrast(preset.val);
-                    }}
-                    className={`px-2 py-0.5 rounded border cursor-pointer ${
-                      !showOriginal && contrast === preset.val
-                        ? "bg-sky-600 text-white border-sky-600"
-                        : "bg-white text-slate-600 border-gray-300 hover:bg-gray-100"
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <input
-              id="ocr-contrast"
-              type="range"
-              min={0}
-              max={100}
-              step={5}
-              value={contrast}
-              onChange={(e) => {
-                setShowOriginal(false);
-                setContrast(Number(e.target.value));
-              }}
-              className="w-full accent-sky-600 cursor-pointer"
-            />
-          </div>
-
-          {/* OCR Language & Mode */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <span className="text-xs font-medium text-slate-600">
-                OCR Language
-              </span>
-              <CustomSelect
-                value={language}
-                options={languageOptions}
-                onChange={(v) => setLanguage(v as OcrLanguage)}
-                ariaLabel="OCR Language"
-                placement="top"
-                className="w-full"
-              />
-            </div>
-            <div className="space-y-1">
-              <span className="text-xs font-medium text-slate-600">
-                Layout Mode
-              </span>
-              <CustomSelect
-                value={mode}
-                options={modeOptions}
-                onChange={(v) => setMode(v as OcrMode)}
-                ariaLabel="OCR Layout Mode"
-                placement="top"
-                className="w-full"
-              />
-            </div>
-          </div>
-
-          {/* Footer actions */}
-          <div className="flex justify-end gap-2 pt-2 border-t border-gray-200">
-            <button
-              type="button"
-              onClick={onCancel}
-              className="px-4 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-100 text-slate-700 text-sm font-medium cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                onConfirm({
-                  language,
-                  mode,
-                  contrast,
-                  rotation,
-                  crop,
-                })
-              }
-              className="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold shadow cursor-pointer"
-            >
-              Read Image Text
-            </button>
-          </div>
-        </div>
-        </>
+          </>
         )}
       </div>
     </div>
